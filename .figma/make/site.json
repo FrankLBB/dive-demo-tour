@@ -1,0 +1,15 @@
+{
+  "title": "DIVE DEMO TOUR",
+  "description": "Discover and manage event schedules for the dive-demo-tour project, providing users with easy access to upcoming dive events and activities.",
+  "language": "GER",
+  "robots": {
+    "index": false
+  },
+  "icons": {
+    "icon": "/.figma/make/favicon.png"
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
