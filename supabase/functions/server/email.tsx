@@ -47,6 +47,25 @@ interface AdminNotificationParams {
   };
 }
 
+// Maskiert alle Texte eines Objekts, damit Formulareingaben kein HTML
+// in die E-Mails einschleusen können.
+function escapeHtml<T>(value: T): T {
+  if (typeof value === "string") {
+    return value
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;") as T;
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, entry]) => [key, escapeHtml(entry)]),
+    ) as T;
+  }
+  return value;
+}
+
 // Helper function to format date strings to DD.MM.YYYY
 function formatDate(dateString: string): string {
   if (!dateString) return "";
@@ -95,7 +114,7 @@ export async function sendConfirmationEmail(params: EmailParams): Promise<boolea
 
   console.log("🔑 Using Resend API key:", apiKey.substring(0, 10) + "...");
 
-  const htmlContent = `
+  const htmlContent = ((params) => `
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -245,7 +264,7 @@ export async function sendConfirmationEmail(params: EmailParams): Promise<boolea
   </table>
 </body>
 </html>
-  `;
+  `)(escapeHtml(params));
 
   const textContent = `
 DIVE DEMO TOUR - Eingangsbestätigung
@@ -320,7 +339,7 @@ async function sendModuleConfirmationEmail(params: ModuleEmailParams): Promise<b
 
   console.log("🔑 Using Resend API key:", apiKey.substring(0, 10) + "...");
 
-  const htmlContent = `
+  const htmlContent = ((params) => `
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -478,7 +497,7 @@ async function sendModuleConfirmationEmail(params: ModuleEmailParams): Promise<b
   </table>
 </body>
 </html>
-  `;
+  `)(escapeHtml(params));
 
   const textContent = `
 DIVE DEMO TOUR - Eingangsbestätigung
@@ -570,7 +589,7 @@ export async function sendAdminNotification(params: AdminNotificationParams): Pr
     timeStyle: "short",
   });
 
-  const htmlContent = `
+  const htmlContent = (({ registration, event }) => `
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -716,7 +735,7 @@ export async function sendAdminNotification(params: AdminNotificationParams): Pr
   </table>
 </body>
 </html>
-  `;
+  `)(escapeHtml({ registration, event }));
 
   const textContent = `
 🔔 Neue Event-Anmeldung - DIVE DEMO TOUR
@@ -793,6 +812,7 @@ interface OrganizerEmailParams {
 
 export async function sendModuleRegistrationToOrganizer(params: OrganizerEmailParams): Promise<boolean> {
   const apiKey = Deno.env.get("RESEND_API_KEY")?.trim();
+  const resendOwnerEmail = Deno.env.get("RESEND_OWNER_EMAIL")?.trim() || "frank.lemke@me.com";
 
   if (!apiKey || apiKey === "your-resend-api-key-here") {
     console.warn("⚠️ RESEND_API_KEY is not configured - skipping organizer notification email");
@@ -800,8 +820,23 @@ export async function sendModuleRegistrationToOrganizer(params: OrganizerEmailPa
   }
 
   console.log("🔑 Using Resend API key for organizer:", apiKey.substring(0, 10) + "...");
+  console.log("📧 Sending organizer email to:", params.to);
 
-  const htmlContent = `
+  // WICHTIG: Resend Test-Modus Beschränkung
+  // Im Test-Modus (ohne verifizierte Domain) erlaubt Resend nur E-Mails an die Owner-E-Mail.
+  // Um E-Mails an beliebige Veranstalter zu senden, muss eine Domain verifiziert werden:
+  // https://resend.com/domains
+  
+  // Warnung ausgeben wenn Ziel-Adresse nicht die Owner-E-Mail ist
+  if (params.to.toLowerCase() !== resendOwnerEmail.toLowerCase()) {
+    console.warn("⚠️ WARNUNG: Resend Test-Modus ist aktiv!");
+    console.warn(`⚠️ E-Mails können nur an ${resendOwnerEmail} gesendet werden.`);
+    console.warn(`⚠️ Ziel-Adresse ${params.to} wird wahrscheinlich abgelehnt.`);
+    console.warn("⚠️ Lösung: Verifizieren Sie eine Domain unter https://resend.com/domains");
+    console.warn("⚠️ Die E-Mail wird trotzdem versucht zu senden...");
+  }
+
+  const htmlContent = ((params) => `
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -943,7 +978,7 @@ export async function sendModuleRegistrationToOrganizer(params: OrganizerEmailPa
   </table>
 </body>
 </html>
-  `;
+  `)(escapeHtml(params));
 
   const textContent = `
 DIVE DEMO TOUR - Neue Modul-Anmeldung

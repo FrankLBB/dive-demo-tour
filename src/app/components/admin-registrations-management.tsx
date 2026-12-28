@@ -23,6 +23,7 @@ import {
   Download,
 } from "lucide-react";
 import { projectId, publicAnonKey } from "/utils/supabase/info";
+import { adminFetch } from "@/app/utils/admin-api";
 import type { Event } from "@/app/data/events";
 import type { EventModule } from "@/app/components/admin-event-module-management";
 
@@ -61,7 +62,7 @@ export function AdminRegistrationsManagement() {
     setIsLoading(true);
     try {
       // Fetch registrations
-      const regResponse = await fetch(
+      const regResponse = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/registrations`,
         {
           headers: {
@@ -81,7 +82,7 @@ export function AdminRegistrationsManagement() {
 
       // Fetch events - with error handling
       try {
-        const eventsResponse = await fetch(
+        const eventsResponse = await adminFetch(
           `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/events`,
           {
             headers: {
@@ -105,7 +106,7 @@ export function AdminRegistrationsManagement() {
 
       // Fetch modules - with error handling
       try {
-        const modulesResponse = await fetch(
+        const modulesResponse = await adminFetch(
           `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/modules`,
           {
             headers: {
@@ -143,7 +144,7 @@ export function AdminRegistrationsManagement() {
     }
 
     try {
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/registrations/${eventId}/${registrationId}`,
         {
           method: "DELETE",

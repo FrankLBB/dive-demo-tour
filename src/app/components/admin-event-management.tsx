@@ -20,6 +20,7 @@ import {
   Check,
 } from "lucide-react";
 import { projectId, publicAnonKey } from "/utils/supabase/info";
+import { adminFetch } from "@/app/utils/admin-api";
 import type { Event } from "@/app/data/events";
 import type { EventModule } from "@/app/components/admin-event-module-management";
 
@@ -107,7 +108,7 @@ export function AdminEventManagement({ onEventChange, onModuleEdit }: AdminEvent
     setError(null);
 
     try {
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/events`,
         {
           headers: {
@@ -140,7 +141,7 @@ export function AdminEventManagement({ onEventChange, onModuleEdit }: AdminEvent
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/events/upload-image`,
         {
           method: "POST",
@@ -184,7 +185,7 @@ export function AdminEventManagement({ onEventChange, onModuleEdit }: AdminEvent
 
       console.log(`${method} ${url}`);
 
-      const response = await fetch(url, {
+      const response = await adminFetch(url, {
         method,
         headers: {
           "Content-Type": "application/json",
@@ -226,7 +227,7 @@ export function AdminEventManagement({ onEventChange, onModuleEdit }: AdminEvent
     try {
       console.log("🗑️ Deleting event with ID:", id);
       
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/events/${id}`,
         {
           method: "DELETE",
@@ -321,7 +322,7 @@ export function AdminEventManagement({ onEventChange, onModuleEdit }: AdminEvent
   const fetchModulesAndBrands = async () => {
     try {
       // Fetch all modules
-      const modulesResponse = await fetch(
+      const modulesResponse = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/modules`,
         {
           headers: {
@@ -337,7 +338,7 @@ export function AdminEventManagement({ onEventChange, onModuleEdit }: AdminEvent
       }
 
       // Fetch brands
-      const brandsResponse = await fetch(
+      const brandsResponse = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/brands`,
         {
           headers: {
@@ -392,7 +393,7 @@ export function AdminEventManagement({ onEventChange, onModuleEdit }: AdminEvent
     
     try {
       // Fetch all modules
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/modules`,
         {
           headers: {
@@ -468,7 +469,7 @@ export function AdminEventManagement({ onEventChange, onModuleEdit }: AdminEvent
     setIsSavingModules(true);
 
     try {
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/events/${currentEventForModules.id}/modules`,
         {
           method: "PUT",

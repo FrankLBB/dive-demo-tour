@@ -40,6 +40,17 @@ registrationsApp.post("/", async (c) => {
       return c.json({ error: "Invalid email address" }, 400);
     }
 
+    // Event- und Moduldaten (vor allem die Veranstalter-Adresse) kommen aus der
+    // Datenbank, nie aus der Anfrage. Sonst könnte jeder Mails an Dritte auslösen.
+    const event = await kv.get(`event:${body.eventId}`);
+    if (!event) {
+      return c.json({ error: "Event not found" }, 404);
+    }
+    const module = body.moduleId ? await kv.get(`module:${body.moduleId}`) : null;
+    if (body.moduleId && !module) {
+      return c.json({ error: "Module not found" }, 404);
+    }
+
     const registrationData: RegistrationData = {
       firstName: body.firstName,
       lastName: body.lastName,
@@ -50,11 +61,11 @@ registrationsApp.post("/", async (c) => {
       preferredDate: body.preferredDate || "",
       preferredTime: body.preferredTime || "",
       eventId: body.eventId,
-      eventTitle: body.eventTitle,
+      eventTitle: event.title,
       moduleId: body.moduleId || "",
-      moduleTitle: body.moduleTitle || "",
-      registrationEmail: body.registrationEmail || "",
-      registrationEmailAlt: body.registrationEmailAlt || "",
+      moduleTitle: module?.title || "",
+      registrationEmail: module?.registrationEmail || "",
+      registrationEmailAlt: module?.registrationEmailAlt || "",
     };
 
     const timestamp = new Date().toISOString();
@@ -79,7 +90,7 @@ registrationsApp.post("/", async (c) => {
     (async () => {
       try {
         // Check if this is a module registration
-        const isModuleRegistration = body.moduleId && body.moduleTitle;
+        const isModuleRegistration = !!module;
 
         // 1. Send confirmation email to participant (only for non-module registrations)
         if (!isModuleRegistration) {
@@ -87,11 +98,11 @@ registrationsApp.post("/", async (c) => {
             to: body.email,
             firstName: body.firstName,
             lastName: body.lastName,
-            eventTitle: body.eventTitle,
-            eventBeginDate: body.eventBeginDate || "",
-            eventEndDate: body.eventEndDate || "",
-            eventCity: body.eventCity || "",
-            eventCountry: body.eventCountry || "",
+            eventTitle: event.title,
+            eventBeginDate: event.begin_date || "",
+            eventEndDate: event.end_date || "",
+            eventCity: event.city || "",
+            eventCountry: event.country || "",
             registrationId,
             preferredDate: body.preferredDate,
             preferredTime: body.preferredTime,
@@ -112,10 +123,10 @@ registrationsApp.post("/", async (c) => {
           registration: fullRegistration,
           event: {
             id: body.eventId,
-            title: body.eventTitle,
-            date: body.eventDate || "",
-            city: body.eventCity || "",
-            country: body.eventCountry || "",
+            title: event.title,
+            date: event.begin_date || "",
+            city: event.city || "",
+            country: event.country || "",
           },
         });
         
@@ -126,7 +137,7 @@ registrationsApp.post("/", async (c) => {
         }
 
         // 3. Send module registration emails if applicable
-        if (isModuleRegistration) {
+        if (module) {
           // Wait 600ms before next email
           await delay(600);
 
@@ -134,12 +145,12 @@ registrationsApp.post("/", async (c) => {
             to: body.email,
             firstName: body.firstName,
             lastName: body.lastName,
-            moduleTitle: body.moduleTitle,
-            eventTitle: body.eventTitle,
-            eventBeginDate: body.eventBeginDate || "",
-            eventEndDate: body.eventEndDate || "",
-            eventCity: body.eventCity || "",
-            eventCountry: body.eventCountry || "",
+            moduleTitle: module.title,
+            eventTitle: event.title,
+            eventBeginDate: event.begin_date || "",
+            eventEndDate: event.end_date || "",
+            eventCity: event.city || "",
+            eventCountry: event.country || "",
             registrationId,
             preferredDate: body.preferredDate,
             preferredTime: body.preferredTime,
@@ -152,20 +163,20 @@ registrationsApp.post("/", async (c) => {
           }
 
           // 4. Send module registration email to organizer if specified
-          if (body.registrationEmailAlt) {
+          if (module.registrationEmailAlt) {
             // Wait 600ms before next email
             await delay(600);
 
             const organizerSuccess = await sendModuleRegistrationToOrganizer({
-              to: body.registrationEmailAlt,
+              to: module.registrationEmailAlt,
               firstName: body.firstName,
               lastName: body.lastName,
-              moduleTitle: body.moduleTitle,
-              eventTitle: body.eventTitle,
-              eventBeginDate: body.eventBeginDate || "",
-              eventEndDate: body.eventEndDate || "",
-              eventCity: body.eventCity || "",
-              eventCountry: body.eventCountry || "",
+              moduleTitle: module.title,
+              eventTitle: event.title,
+              eventBeginDate: event.begin_date || "",
+              eventEndDate: event.end_date || "",
+              eventCity: event.city || "",
+              eventCountry: event.country || "",
               registrationId,
               preferredDate: body.preferredDate,
               preferredTime: body.preferredTime,
@@ -176,9 +187,9 @@ registrationsApp.post("/", async (c) => {
             });
             
             if (organizerSuccess) {
-              console.log(`✅ Module registration email sent to organizer ${body.registrationEmailAlt}`);
+              console.log(`✅ Module registration email sent to organizer ${module.registrationEmailAlt}`);
             } else {
-              console.warn(`⚠️ Failed to send module registration email to organizer ${body.registrationEmailAlt}`);
+              console.warn(`⚠️ Failed to send module registration email to organizer ${module.registrationEmailAlt}`);
             }
           }
         }

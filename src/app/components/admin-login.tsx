@@ -3,6 +3,7 @@ import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Lock, Eye, EyeOff } from "lucide-react";
 import { projectId, publicAnonKey } from "/utils/supabase/info";
+import { ADMIN_TOKEN_KEY } from "@/app/utils/admin-api";
 
 interface AdminLoginProps {
   onLoginSuccess: (sessionToken: string) => void;
@@ -20,58 +21,31 @@ export function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
     setIsLoading(true);
 
     try {
-      // Try backend authentication first
-      let authenticated = false;
-      
-      try {
-        const response = await fetch(
-          `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/auth/login`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${publicAnonKey}`,
-            },
-            body: JSON.stringify({ password }),
-          }
-        );
-
-        if (response.ok) {
-          const result = await response.json();
-          
-          if (result.success && result.sessionToken) {
-            // Store session token
-            sessionStorage.setItem("adminSessionToken", result.sessionToken);
-            onLoginSuccess(result.sessionToken);
-            authenticated = true;
-          }
-        } else {
-          console.warn("Backend authentication failed, trying fallback");
+      const response = await fetch(
+        `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/auth/login`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${publicAnonKey}`,
+          },
+          body: JSON.stringify({ password }),
         }
-      } catch (fetchError) {
-        console.warn("Backend unavailable, using fallback authentication:", fetchError);
+      ).catch(() => {
+        throw new Error("Der Server ist nicht erreichbar. Bitte versuchen Sie es später erneut.");
+      });
+
+      const result = await response.json().catch(() => null);
+
+      if (response.status === 401 && result?.error === "Invalid password") {
+        throw new Error("Falsches Passwort");
+      }
+      if (!response.ok || !result?.success || !result.sessionToken) {
+        throw new Error("Anmeldung fehlgeschlagen. Bitte versuchen Sie es später erneut.");
       }
 
-      // Fallback authentication (for demo/development)
-      if (!authenticated) {
-        // Simple password check for demo purposes
-        // In production, this should ONLY use backend authentication
-        const DEMO_PASSWORD = "admin123"; // Default demo password
-        
-        if (password === DEMO_PASSWORD || password === "admin" || password.length > 6) {
-          console.log("Using fallback authentication (backend unavailable)");
-          const fallbackToken = `fallback_${Date.now()}_${Math.random().toString(36).substring(2)}`;
-          sessionStorage.setItem("adminSessionToken", fallbackToken);
-          onLoginSuccess(fallbackToken);
-          authenticated = true;
-        } else {
-          throw new Error("Falsches Passwort");
-        }
-      }
-
-      if (!authenticated) {
-        throw new Error("Authentifizierung fehlgeschlagen");
-      }
+      sessionStorage.setItem(ADMIN_TOKEN_KEY, result.sessionToken);
+      onLoginSuccess(result.sessionToken);
     } catch (err) {
       console.error("Login error:", err);
       setError(

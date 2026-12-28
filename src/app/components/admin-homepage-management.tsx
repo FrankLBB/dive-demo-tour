@@ -13,6 +13,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { projectId, publicAnonKey } from "/utils/supabase/info";
+import { adminFetch } from "@/app/utils/admin-api";
 
 interface HomepageSettings {
   logo: string | null;
@@ -77,7 +78,7 @@ export function AdminHomepageManagement() {
     setError(null);
 
     try {
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/homepage`,
         {
           headers: {
@@ -123,7 +124,7 @@ export function AdminHomepageManagement() {
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/homepage/upload-logo`,
         {
           method: "POST",
@@ -176,7 +177,7 @@ export function AdminHomepageManagement() {
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/homepage/upload-background`,
         {
           method: "POST",
@@ -229,7 +230,7 @@ export function AdminHomepageManagement() {
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/homepage/upload-header-logo`,
         {
           method: "POST",
@@ -265,7 +266,7 @@ export function AdminHomepageManagement() {
     try {
       console.log("📤 Submitting homepage settings:", settings);
 
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/homepage`,
         {
           method: "PUT",

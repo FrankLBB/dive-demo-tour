@@ -20,6 +20,7 @@ import {
   MapPin,
 } from "lucide-react";
 import { projectId, publicAnonKey } from "/utils/supabase/info";
+import { adminFetch } from "@/app/utils/admin-api";
 
 export interface Partner {
   id: string;
@@ -70,7 +71,7 @@ export function AdminPartnerManagement({ onPartnerChange }: AdminPartnerManageme
     setError(null);
 
     try {
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/partners`,
         {
           headers: {
@@ -159,7 +160,7 @@ export function AdminPartnerManagement({ onPartnerChange }: AdminPartnerManageme
 
       const method = editingPartner ? "PUT" : "POST";
 
-      const response = await fetch(url, {
+      const response = await adminFetch(url, {
         method,
         headers: {
           "Content-Type": "application/json",
@@ -196,7 +197,7 @@ export function AdminPartnerManagement({ onPartnerChange }: AdminPartnerManageme
     }
 
     try {
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/partners/${id}`,
         {
           method: "DELETE",
@@ -229,7 +230,7 @@ export function AdminPartnerManagement({ onPartnerChange }: AdminPartnerManageme
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/partners/upload-logo`,
         {
           method: "POST",

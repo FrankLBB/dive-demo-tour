@@ -20,6 +20,7 @@ import {
   Activity,
 } from "lucide-react";
 import { projectId, publicAnonKey } from "/utils/supabase/info";
+import { ADMIN_SESSION_EXPIRED_EVENT } from "@/app/utils/admin-api";
 import { AdminLogin } from "@/app/components/admin-login";
 import { AdminEventManagement } from "@/app/components/admin-event-management";
 import { AdminBrandManagement } from "@/app/components/admin-brand-management";
@@ -75,10 +76,7 @@ export function Admin() {
       }
     } catch (err) {
       console.error("Auth verification error (backend unavailable):", err);
-      // If backend is unavailable, check local fallback
-      // For demo purposes, allow access if session token exists
-      console.warn("Using fallback authentication");
-      setIsAuthenticated(true);
+      setIsAuthenticated(false);
     } finally {
       setIsCheckingAuth(false);
     }
@@ -121,6 +119,10 @@ export function Admin() {
   // Check authentication on mount
   useEffect(() => {
     checkAuthentication();
+
+    const handleSessionExpired = () => setIsAuthenticated(false);
+    window.addEventListener(ADMIN_SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => window.removeEventListener(ADMIN_SESSION_EXPIRED_EVENT, handleSessionExpired);
   }, []);
 
   // Show loading spinner while checking authentication

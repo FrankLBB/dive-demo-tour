@@ -3,6 +3,7 @@ import { Button } from "@/app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/app/components/ui/card";
 import { AlertCircle, CheckCircle, Loader2, RefreshCw } from "lucide-react";
 import { projectId, publicAnonKey } from "/utils/supabase/info";
+import { adminFetch } from "@/app/utils/admin-api";
 
 interface DiagnosticResult {
   test: string;
@@ -33,7 +34,7 @@ export function ConnectionDiagnostic() {
     // Test 2: Check Health Endpoint
     try {
       const healthUrl = `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/health`;
-      const healthResponse = await fetch(healthUrl, {
+      const healthResponse = await adminFetch(healthUrl, {
         headers: {
           Authorization: `Bearer ${publicAnonKey}`,
         },
@@ -68,7 +69,7 @@ export function ConnectionDiagnostic() {
     // Test 3: Check Environment Configuration on Server
     try {
       const envUrl = `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/check-env`;
-      const envResponse = await fetch(envUrl, {
+      const envResponse = await adminFetch(envUrl, {
         headers: {
           Authorization: `Bearer ${publicAnonKey}`,
         },
@@ -109,7 +110,7 @@ export function ConnectionDiagnostic() {
     // Test 4: Check Events Endpoint
     try {
       const eventsUrl = `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/events`;
-      const eventsResponse = await fetch(eventsUrl, {
+      const eventsResponse = await adminFetch(eventsUrl, {
         headers: {
           Authorization: `Bearer ${publicAnonKey}`,
         },

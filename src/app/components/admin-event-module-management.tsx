@@ -30,6 +30,7 @@ import {
   Filter,
 } from "lucide-react";
 import { projectId, publicAnonKey } from "/utils/supabase/info";
+import { adminFetch } from "@/app/utils/admin-api";
 import type { Brand } from "@/app/components/admin-brand-management";
 import type { Partner } from "@/app/components/admin-partner-management";
 
@@ -97,7 +98,7 @@ export function AdminEventModuleManagement() {
 
     try {
       // Fetch modules
-      const modulesResponse = await fetch(
+      const modulesResponse = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/modules`,
         {
           headers: {
@@ -114,7 +115,7 @@ export function AdminEventModuleManagement() {
       setModules(modulesData.modules || []);
 
       // Fetch brands
-      const brandsResponse = await fetch(
+      const brandsResponse = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/brands`,
         {
           headers: {
@@ -129,7 +130,7 @@ export function AdminEventModuleManagement() {
       }
 
       // Fetch partners
-      const partnersResponse = await fetch(
+      const partnersResponse = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/partners`,
         {
           headers: {
@@ -171,7 +172,7 @@ export function AdminEventModuleManagement() {
 
       const method = editingModule.id ? "PUT" : "POST";
 
-      const response = await fetch(url, {
+      const response = await adminFetch(url, {
         method,
         headers: {
           "Content-Type": "application/json",
@@ -206,7 +207,7 @@ export function AdminEventModuleManagement() {
     setError(null);
 
     try {
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/modules/${id}`,
         {
           method: "DELETE",

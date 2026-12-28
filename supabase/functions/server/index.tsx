@@ -9,6 +9,7 @@ import { brandsApp } from "./brands.tsx";
 import { partnersApp } from "./partners.tsx";
 import { modulesApp } from "./modules.tsx";
 import { homepageApp } from "./homepage.tsx";
+import { ADMIN_TOKEN_HEADER, requireAdmin } from "./admin-session.ts";
 
 const app = new Hono();
 
@@ -20,12 +21,15 @@ app.use(
   "/*",
   cors({
     origin: "*",
-    allowHeaders: ["Content-Type", "Authorization"],
+    allowHeaders: ["Content-Type", "Authorization", ADMIN_TOKEN_HEADER],
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     exposeHeaders: ["Content-Length"],
     maxAge: 600,
   }),
 );
+
+// Alle nicht ausdrücklich öffentlichen Routen verlangen eine Admin-Sitzung
+app.use("*", requireAdmin);
 
 // Health check endpoint
 app.get("/make-server-281a395c/health", (c) => {
@@ -40,8 +44,6 @@ app.get("/make-server-281a395c/check-env", (c) => {
   
   return c.json({
     resend_configured: !!resendKey && resendKey !== "your-resend-api-key-here",
-    resend_key_length: resendKey ? resendKey.length : 0,
-    resend_key_prefix: resendKey ? resendKey.substring(0, 6) + "..." : "nicht gesetzt",
     admin_email_configured: !!adminEmail,
     admin_email: adminEmail || "nicht gesetzt",
     admin_password_configured: !!adminPassword && adminPassword !== "your-password-here",

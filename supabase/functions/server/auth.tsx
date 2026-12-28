@@ -1,4 +1,5 @@
 import { Hono } from "npm:hono";
+import { createSessionToken, isAdminPassword, isValidSessionToken } from "./admin-session.ts";
 
 export const authApp = new Hono();
 
@@ -26,10 +27,9 @@ authApp.post("/login", async (c) => {
     }
 
     // Compare password
-    if (password === adminPassword) {
-      // Generate a simple session token
-      const sessionToken = btoa(`admin:${Date.now()}:${Math.random()}`);
-      
+    if (await isAdminPassword(password)) {
+      const sessionToken = await createSessionToken();
+
       return c.json({
         success: true,
         message: "Authentication successful",
@@ -63,18 +63,11 @@ authApp.post("/verify", async (c) => {
       );
     }
 
-    // Simple token verification (in production, use proper JWT or similar)
-    // For this demo, we just check if the token is formatted correctly
-    try {
-      const decoded = atob(sessionToken);
-      if (decoded.startsWith("admin:")) {
-        return c.json({
-          success: true,
-          message: "Session valid",
-        });
-      }
-    } catch {
-      // Token is not valid base64
+    if (await isValidSessionToken(sessionToken)) {
+      return c.json({
+        success: true,
+        message: "Session valid",
+      });
     }
 
     return c.json(

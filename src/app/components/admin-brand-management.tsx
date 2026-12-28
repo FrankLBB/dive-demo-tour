@@ -17,6 +17,7 @@ import {
   Upload,
 } from "lucide-react";
 import { projectId, publicAnonKey } from "/utils/supabase/info";
+import { adminFetch } from "@/app/utils/admin-api";
 
 export interface Brand {
   id: string;
@@ -60,7 +61,7 @@ export function AdminBrandManagement({ onBrandChange }: AdminBrandManagementProp
     setError(null);
 
     try {
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/brands`,
         {
           headers: {
@@ -135,7 +136,7 @@ export function AdminBrandManagement({ onBrandChange }: AdminBrandManagementProp
 
       const method = editingBrand ? "PUT" : "POST";
 
-      const response = await fetch(url, {
+      const response = await adminFetch(url, {
         method,
         headers: {
           "Content-Type": "application/json",
@@ -173,7 +174,7 @@ export function AdminBrandManagement({ onBrandChange }: AdminBrandManagementProp
     }
 
     try {
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/brands/${id}`,
         {
           method: "DELETE",
@@ -206,7 +207,7 @@ export function AdminBrandManagement({ onBrandChange }: AdminBrandManagementProp
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await fetch(
+      const response = await adminFetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-281a395c/brands/upload-logo`,
         {
           method: "POST",
