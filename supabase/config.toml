@@ -1,0 +1,6 @@
+project_id = "cgxizqyjtgkpypinhzbb"
+
+# Der Code liegt in functions/server, die Live-Funktion heisst make-server-281a395c.
+[functions.make-server-281a395c]
+verify_jwt = true
+entrypoint = "./functions/server/index.tsx"

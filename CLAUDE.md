@@ -16,13 +16,13 @@
 Die Tests (siehe oben) laufen jeweils vorher; schlagen sie fehl, wird nicht gepusht.
 
 - **„Pushe nach development“**: Änderungen committen → nach `development` pushen.
-- **„Pushe nach main“**: Änderungen committen → nach `development` pushen → `development` in `main` mergen (Fast-Forward) → nach `main` pushen → zurück zu `development`.
+- **„Pushe nach main“**: Änderungen committen → nach `development` pushen → `development` in `main` mergen (Fast-Forward) → nach `main` pushen (startet Frontend- und ggf. Backend-Deployment) → zurück zu `development`.
 
 Beide Befehle gelten als ausdrückliche Freigabe für Commit und Push – keine zusätzliche Rückfrage. Ohne einen dieser Befehle vor einem Push auf `main` einmal bestätigen lassen.
 
 - Vor dem Push auf `main` prüfen, dass `origin/main` keine eigenen Commits hat. Nie mit Force pushen.
 - Ein Push auf `main` veröffentlicht das **Frontend** über Vercel (Repository `FrankLBB/dive-demo-tour`).
-- Das **Backend** (`supabase/functions/server/`, live als Edge Function `make-server-281a395c`) wird dabei **nicht** veröffentlicht. Das ist ein eigener Schritt und braucht eine eigene Freigabe.
+- Das **Backend** (`supabase/functions/server/`, live als Edge Function `make-server-281a395c`) veröffentlicht die GitHub Action `.github/workflows/deploy-functions.yml` bei einem Push auf `main`, der Backend-Dateien ändert, oder manuell. Sie braucht das GitHub-Secret `SUPABASE_ACCESS_TOKEN`. Ohne diese Automatik nur mit eigener Freigabe veröffentlichen.
 - Nach einem Commit oder Push auf dem Arbeitsbranch bleiben, nicht von selbst zu `main` wechseln.
 
 ## Debugging

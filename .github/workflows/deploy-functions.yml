@@ -1,0 +1,34 @@
+name: Deploy Edge Functions
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/**'
+      - 'supabase/config.toml'
+      - '.github/workflows/deploy-functions.yml'
+  # Manuell startbar (GitHub → Actions → "Deploy Edge Functions" → "Run workflow")
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-functions
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.8.0
+
+      - name: Deploy make-server-281a395c
+        # Quellordner und JWT-Pruefung stehen in supabase/config.toml
+        # --yes: ohne Rueckfrage deployen (in GitHub kann niemand bestaetigen)
+        run: supabase functions deploy make-server-281a395c --remote=cgxizqyjtgkpypinhzbb --use-api --yes
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
